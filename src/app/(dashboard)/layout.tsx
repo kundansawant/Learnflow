@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { BrainCircuit, BookOpen, Layers, Settings } from "lucide-react";
+import { SignOutButton } from "@/components/SignOutButton";
+import { createClient } from "@/utils/supabase/server";
+
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    return (
+        <div className="flex h-screen bg-black text-white selection:bg-purple-500/30">
+            {/* Sidebar */}
+            <aside className="w-64 border-r border-white/10 bg-zinc-950/50 flex flex-col hidden md:flex">
+                <div className="p-6 flex items-center gap-3 border-b border-white/10">
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600 to-blue-500 flex items-center justify-center">
+                        <BrainCircuit className="w-5 h-5 text-white" />
+                    </div>
+                    <span className="font-bold tracking-tight text-lg">LearnFlow</span>
+                </div>
+
+                <nav className="flex-1 p-4 space-y-2">
+                    <SidebarLink href="/dashboard" icon={<Layers className="w-5 h-5" />} label="Discover" active />
+                    <SidebarLink href="/library" icon={<BookOpen className="w-5 h-5" />} label="My Library" />
+                    <SidebarLink href="/settings" icon={<Settings className="w-5 h-5" />} label="Settings" />
+                </nav>
+
+                <div className="p-4 border-t border-white/10">
+                    {user && (
+                        <div className="px-3 mb-4 flex flex-col">
+                            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Signed in</span>
+                            <span className="text-sm truncate text-gray-300">{user.email}</span>
+                        </div>
+                    )}
+                    <SignOutButton />
+                </div>
+            </aside>
+
+            {/* Main Content */}
+            <main className="flex-1 flex flex-col overflow-hidden relative">
+                {/* Top Navbar for Mobile */}
+                <header className="md:hidden h-16 border-b border-white/10 flex items-center px-4 justify-between bg-zinc-950">
+                    <div className="flex items-center gap-2">
+                        <BrainCircuit className="w-6 h-6 text-purple-500" />
+                        <span className="font-bold">LearnFlow</span>
+                    </div>
+                </header>
+
+                <div className="flex-1 overflow-y-auto w-full">
+                    {children}
+                </div>
+            </main>
+        </div>
+    );
+}
+
+function SidebarLink({ href, icon, label, active = false }: { href: string, icon: React.ReactNode, label: string, active?: boolean }) {
+    return (
+        <Link
+            href={href}
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors font-medium ${active ? 'bg-zinc-800 text-white' : 'text-gray-400 hover:text-white hover:bg-zinc-900'}`}
+        >
+            {icon}
+            {label}
+        </Link>
+    );
+}
