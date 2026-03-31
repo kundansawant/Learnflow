@@ -4,69 +4,90 @@
 
 # LearnFlow 🎓 — Any Course. Any Topic. Instantly.
 
-LearnFlow is an AI-powered educational platform that transforms any topic into a professional learning experience. Simply describe what you want to learn, and LearnFlow generates a structured curriculum, dynamic animated videos, and comprehensive study guides tailored exactly to your level.
+LearnFlow is an AI-first educational platform that empowers anyone to master any subject by generating high-quality, personalized learning content on demand. Unlike static course libraries, LearnFlow creates a custom curriculum, interactive animated videos, and comprehensive study guides tailored to your specific knowledge level and learning goals.
 
 ---
 
-## ✨ Key Features
+## 📽️ The Learning Experience
 
-- 🎙️ **Personalized AI Host**: Every lesson is delivered by an engaging, conversational AI host that explains complex concepts like a one-on-one tutor.
-- 📺 **Dynamic Visual Diagrams**: Lessons aren't just slides — the AI generates colorful, scalable SVG diagrams to visually explain abstract concepts.
-- 📄 **On-Demand Study Guides**: Download high-quality PDF guides generated instantly for offline reading and revision.
-- 🚀 **Zero-Wait Generation**: Powered by Google Gemini 1.5 Flash and Remotion, your personal course is generated and playable in seconds.
-- 📊 **Progress Tracking**: Keep track of your learning journey with built-in dashboard analytics.
+LearnFlow transforms the learning process into a cinematic, engaging journey:
 
----
-
-## 🛠️ Tech Stack
-
-- **Framework**: [Next.js 14](https://nextjs.org/) (App Router)
-- **AI Core**: [Google Gemini 1.5 Flash API](https://ai.google.dev/)
-- **Video Engine**: [Remotion](https://www.remotion.dev/) (React-based video)
-- **Backend / Auth**: [Supabase](https://supabase.com/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
+- **🎙️ Engaging AI Narrative**: Every lesson is delivered by an adaptive AI host that explains complex concepts through analogies and conversational storytelling, making education feel like a one-on-one session.
+- **🖼️ Real-time SVG Diagrams**: The system doesn't just show static images. It dynamically "draws" scalable, colorful SVG illustrations (flowcharts, diagrams, and icons) as the narration unfolds to visually anchor abstract ideas.
+- **📈 Self-Paced Mastery**: Progress tracking is built directly into the core experience, allowing you to monitor your journey from beginner to expert.
 
 ---
 
-## ⚡ Getting Started
+## 🏗️ Technical Architecture
 
-### 1. Prerequisites
+LearnFlow is built on a high-performance, "Elite" stack designed for rapid AI generation and smooth, serverless execution:
+
+### 1. Intelligence Layer (Google Gemini 1.5 Flash)
+The brain of the platform. Gemini is orchestrated to:
+- Generate structured learning paths from simple prompts.
+- Author conversational scripts and "visual context" definitions for the video player.
+- Programmatically design **Standard XML SVG** code for diagrams on the fly.
+
+### 2. Video Rendering Engine (Remotion)
+We use **Remotion** to render React-based animations directly in the browser:
+- **0 Rendering Latency**: Instead of waiting for a cloud server to finish an MP4, the animations are rendered live using the user's browser GPU.
+- **Perfect Sync**: Audio narration is matched to video scenes using a custom duration-estimation logic, ensuring the host always matches the visuals.
+
+### 3. State & Infrastructure (Supabase)
+- **Database**: PostgreSQL handles your generated lessons and progress history with Row-Level Security (RLS).
+- **Authentication**: Seamless Google and Email-based auth for a personalized dashboard.
+
+---
+
+## 📂 Project Structure
+
+```text
+learnflow/
+├── docs/                      # Technical PRDs and Architecture notes
+├── supabase/                  # Database migrations and configuration
+├── src/
+│   ├── app/                   # Next.js 14 App Router (Dashboard, Login, Lessons)
+│   ├── components/            # UI components and Video logic
+│   │   └── video/             # Remotion Composition and Scene rendering
+│   ├── lib/                   # Shared utilities and DB abstraction
+│   └── utils/                 # Supabase client/server helpers
+├── assets/                    # Project branding and static media
+└── [Root configs]             # Tailwind, TSConfig, NextConfig, etc.
+```
+
+---
+
+## ⚡ Setup & Installation
+
+### Prerequisites
 Ensure you have the following environment variables in `.env.local`:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `GEMINI_API_KEY`
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-### 2. Installation
-```bash
-git clone https://github.com/kundansawant/Learnflow.git
-cd Learnflow
-npm install
-```
-
-### 3. Database Setup
-Execute the SQL found in `supabase/migrations/01_init.sql` in your Supabase SQL Editor.
-
-### 4. Run Locally
-```bash
-npm run dev
-```
+### Local Development
+1. **Clone & Install**:
+   ```bash
+   git clone https://github.com/kundansawant/Learnflow.git
+   npm install
+   ```
+2. **Database Setup**: Execute `supabase/migrations/01_init.sql` in your Supabase SQL editor.
+3. **Launch**:
+   ```bash
+   npm run dev
+   ```
 
 ---
 
-## 📱 User Interface
+## 🔮 Future Roadmap
 
-LearnFlow features a high-end "Elite" interface with:
-- **Glassmorphism** navigation and cards.
-- **Dynamic Waveform** visualizers for the AI host.
-- **Deep Dark Mode** tailored for focused study.
-- **Responsive Mobile Layout**.
+- [ ] **Interactive Quizzes**: AI-generated testing after every lesson.
+- [ ] **Multi-Voice Casting**: Let users choose their AI host's personality and accent.
+- [ ] **Mobile-First App**: Native iOS/Android experience using React Native.
+- [ ] **Deep Research Mode**: Integration with deeper search APIs for highly technical subjects.
 
 ---
 
 <p align="center">
-  Built with ❤️ for the future of education.
+  Built for the future of decentralized, AI-driven education.
 </p>
