@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.png" alt="LearnFlow Banner" width="100%">
+</p>
+
 # LearnFlow 🎓 — Any Course. Any Topic. Instantly.
 
 LearnFlow is an AI-powered educational platform that transforms any topic into a professional learning experience. Simply describe what you want to learn, and LearnFlow generates a structured curriculum, dynamic animated videos, and comprehensive study guides tailored exactly to your level.
