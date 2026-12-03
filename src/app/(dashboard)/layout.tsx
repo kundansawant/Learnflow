@@ -8,14 +8,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
     const { data: { user } } = await supabase.auth.getUser();
 
     return (
-        <div className="flex h-screen bg-black text-white selection:bg-purple-500/30">
+        <div className="flex h-screen bg-[#050507] text-white selection:bg-[#b9abff]/30">
             {/* Sidebar */}
-            <aside className="w-64 border-r border-white/10 bg-zinc-950/50 flex flex-col hidden md:flex">
+            <aside className="w-64 border-r border-white/10 bg-[#17171b]/70 backdrop-blur-xl flex flex-col hidden md:flex">
                 <div className="p-6 flex items-center gap-3 border-b border-white/10">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600 to-blue-500 flex items-center justify-center">
-                        <BrainCircuit className="w-5 h-5 text-white" />
+                    <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center">
+                        <BrainCircuit className="w-5 h-5 text-[#b9abff]" />
                     </div>
-                    <span className="font-bold tracking-tight text-lg">LearnFlow</span>
+                    <span className="font-semibold tracking-tight text-lg">LearnFlow</span>
                 </div>
 
                 <nav className="flex-1 p-4 space-y-2">

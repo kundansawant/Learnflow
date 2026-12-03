@@ -90,7 +90,7 @@ export default function DashboardPage() {
             {/* Search Header */}
             <div className="max-w-3xl mb-12">
                 <h1 className="text-3xl font-bold mb-6">What do you want to learn today?</h1>
-                <div className="relative flex items-center bg-zinc-900 border border-zinc-800 rounded-2xl p-2 pl-4 shadow-lg focus-within:border-purple-500/50 transition-colors">
+                <div className="relative flex items-center bg-[#17171b]/80 border border-white/10 rounded-2xl p-2 pl-4 shadow-lg focus-within:border-[#b9abff]/50 transition-colors">
                     <Search className="w-5 h-5 text-gray-400" />
                     <input
                         type="text"
@@ -104,7 +104,7 @@ export default function DashboardPage() {
                     <button
                         onClick={handleGenerate}
                         disabled={isGenerating || !topic.trim()}
-                        className="bg-white text-black px-6 py-2.5 rounded-xl font-semibold hover:bg-gray-200 transition-colors disabled:opacity-50 flex items-center gap-2 shrink-0"
+                        className="bg-[#f4f4f5] text-[#09090b] px-6 py-2.5 rounded-xl font-medium hover:bg-[#36d67e] transition-colors disabled:opacity-50 flex items-center gap-2 shrink-0"
                     >
                         {isGenerating ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating</> : "Generate"}
                     </button>
@@ -121,8 +121,8 @@ export default function DashboardPage() {
                                 onClick={() => setLevel(lvl)}
                                 className={`px-3 py-1 rounded-lg text-xs font-medium capitalize transition-colors ${
                                     level === lvl
-                                        ? "bg-purple-600 text-white"
-                                        : "bg-zinc-900 text-gray-400 hover:text-white border border-zinc-800"
+                                        ? "bg-[#b9abff] text-[#09090b]"
+                                        : "bg-[#17171b] text-gray-400 hover:text-white border border-white/10"
                                 }`}
                             >
                                 {lvl}

@@ -116,16 +116,16 @@ export default function LessonPage() {
     };
 
     return (
-        <div className="flex flex-col h-full bg-black">
+        <div className="flex flex-col h-full bg-[#050507]">
             {/* Header */}
-            <header className="h-16 border-b border-white/10 flex items-center justify-between px-6 shrink-0 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-10 hide-on-print">
+            <header className="h-16 border-b border-white/10 flex items-center justify-between px-6 shrink-0 bg-[#17171b]/80 backdrop-blur-xl sticky top-0 z-10 hide-on-print">
                 <div className="flex items-center gap-4">
                     <Link href="/dashboard" className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors">
                         <ArrowLeft className="w-5 h-5" />
                     </Link>
                     <div>
                         <h1 className="font-semibold text-lg">{lessonTitle}</h1>
-                        <p className="text-xs text-purple-400 uppercase tracking-widest">{lesson.level}</p>
+                        <p className="text-xs text-[#b9abff] uppercase tracking-widest">{lesson.level}</p>
                     </div>
                 </div>
 
