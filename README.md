@@ -2,101 +2,108 @@
   <img src="assets/banner.png" alt="LearnFlow Banner" width="100%">
 </p>
 
-# LearnFlow 🎓 — Any Course. Any Topic. Instantly.
+# LearnFlow — Any Topic. Blueprint Video, Study Guide & Quiz Instantly.
 
-LearnFlow is an AI-first educational platform that empowers anyone to master any subject by generating high-quality, personalized learning content on demand. Unlike static course libraries, LearnFlow creates a custom curriculum, interactive animated videos, and comprehensive study guides tailored to your specific knowledge level and learning goals.
+LearnFlow is an AI-powered learning studio built with **Next.js 14**, **Remotion**, **Tailwind CSS**, and **Supabase**. Enter any topic and difficulty level (`Beginner`, `Intermediate`, or `Advanced`) to generate:
 
----
-
-## 📽️ The Learning Experience
-
-LearnFlow transforms the learning process into a cinematic, engaging journey:
-
-- **🎙️ Engaging AI Narrative**: Every lesson is delivered by an adaptive AI host that explains complex concepts through analogies and conversational storytelling, making education feel like a one-on-one session.
-- **🖼️ Real-time SVG Diagrams**: The system doesn't just show static images. It dynamically "draws" scalable, colorful SVG illustrations (flowcharts, diagrams, and icons) as the narration unfolds to visually anchor abstract ideas.
-- **📈 Self-Paced Mastery**: Progress tracking is built directly into the core experience, allowing you to monitor your journey from beginner to expert.
+1. **Blueprint Technical-Drawing Video**: Animated Remotion scenes rendered live in the browser with pale cyan linework on a blueprint grid, dashed yellow flow highlights, and synchronized voiceover (`speechSynthesis` + optional Google TTS).
+2. **Comprehensive Study Guide + PDF Export**: Markdown study notes rendered alongside the video with one-click PDF download (`html2pdf.js`).
+3. **Interactive Knowledge Check Quiz**: Auto-generated multiple-choice questions with instant grading and explanations.
+4. **Guest Mode & Optional Accounts**: Works out of the box without login/signup (lessons play immediately via `sessionStorage`), or connect **Supabase** to persist lessons and progress per user.
 
 ---
 
-## 🏗️ Technical Architecture
+## Technical Architecture
 
-LearnFlow is built on a high-performance, "Elite" stack designed for rapid AI generation and smooth, serverless execution:
+### 1. Intelligence Layer (Any OpenAI-Compatible LLM)
+[`src/app/api/generate/route.ts`](src/app/api/generate/route.ts) supports **Groq** (`openai/gpt-oss-120b`), **OpenAI** (`gpt-4o-mini`), or any OpenAI-compatible provider (OpenRouter, Together, Fireworks, Ollama) to output structured JSON containing:
+- `title`
+- `scenes[]` (`text`, `durationInSeconds`, `visualContext`, `chapterTitle`, `svgIllustration`)
+- `pdfGuide` (Markdown)
+- `quiz[]` (`question`, `options`, `correctIndex`, `explanation`)
 
-### 1. Intelligence Layer (Groq — `openai/gpt-oss-120b`)
-The brain of the platform. Groq is orchestrated to:
-- Generate structured learning paths, interactive quizzes, and study guides from simple prompts.
-- Author conversational scripts and "visual context" definitions for the video player.
-- Programmatically design **Blueprint-style XML SVG** technical drawings on the fly.
+### 2. In-Browser Video & Audio Engine (Remotion + Web Speech)
+- **Remotion (`@remotion/player`)** renders React-based animations at 30 FPS directly in the browser with zero server rendering latency.
+- **SVG Sanitization** in [`src/components/video/SceneComponent.tsx`](src/components/video/SceneComponent.tsx) strips unsafe tags/attributes before rendering AI-generated blueprint SVGs.
+- **Auto-Synced Voiceover** in [`src/components/video/LessonPlayer.tsx`](src/components/video/LessonPlayer.tsx) ties browser `window.speechSynthesis` directly to Remotion's `play`, `frameupdate`, `pause`, and `ended` events (with a `Voice On / Muted` toggle).
 
-### 2. Video Rendering Engine (Remotion)
-We use **Remotion** to render React-based animations directly in the browser:
-- **0 Rendering Latency**: Instead of waiting for a cloud server to finish an MP4, the animations are rendered live using the user's browser GPU.
-- **Perfect Sync**: Audio narration is matched to video scenes using a custom duration-estimation logic, ensuring the host always matches the visuals.
-
-### 3. State & Infrastructure (Supabase)
-- **Database**: PostgreSQL handles your generated lessons and progress history with Row-Level Security (RLS).
-- **Authentication**: Seamless Google and Email-based auth for a personalized dashboard.
+### 3. Persistence & Auth (Optional Supabase)
+- **Guest Mode**: Enabled by default—no login required.
+- **Signed-In Mode**: When Supabase is configured and a user is signed in, generated lessons and completion progress are stored in PostgreSQL with Row-Level Security (RLS).
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 learnflow/
-├── docs/                      # Technical PRDs and Architecture notes
-├── supabase/                  # Database migrations and configuration
+├── scripts/
+│   └── generate_lesson.py          # Standalone Python CLI to test lesson JSON generation
+├── supabase/
+│   └── migrations/01_init.sql      # Idempotent PostgreSQL + RLS schema for Supabase
 ├── src/
-│   ├── app/                   # Next.js 14 App Router (Dashboard, Login, Lessons)
-│   ├── components/            # UI components and Video logic
-│   │   └── video/             # Remotion Composition and Scene rendering
-│   ├── lib/                   # Shared utilities and DB abstraction
-│   └── utils/                 # Supabase client/server helpers
-├── assets/                    # Project branding and static media
-└── [Root configs]             # Tailwind, TSConfig, NextConfig, etc.
+│   ├── app/
+│   │   ├── page.tsx                # Smoked-glass landing page & instant topic generator
+│   │   ├── (dashboard)/
+│   │   │   ├── layout.tsx          # Sidebar + mobile navigation
+│   │   │   ├── dashboard/page.tsx  # Topic generator, level selector & sample chips
+│   │   │   ├── lesson/[id]/page.tsx# Split-view Remotion player, study guide & quiz
+│   │   │   ├── library/page.tsx    # Saved lessons view
+│   │   │   └── settings/page.tsx   # User/guest profile view
+│   │   └── api/
+│   │       ├── generate/route.ts   # LLM + TTS lesson generation endpoint
+│   │       └── progress/route.ts   # Lesson completion tracking endpoint
+│   ├── components/video/           # Remotion Composition, LessonPlayer & SceneComponent
+│   └── utils/supabase/             # Supabase client, server & middleware helpers
+└── assets/                         # Project branding
 ```
 
 ---
 
-## ⚡ Setup & Installation
+## Setup & Installation
 
-### Prerequisites
-Ensure you have an LLM API key in `.env.local` (works with **Groq**, **OpenAI**, or any **OpenAI-compatible** provider like OpenRouter, Together, or Ollama):
+### 1. Clone & Install
+```bash
+git clone https://github.com/kundansawant/Learnflow.git
+cd Learnflow
+npm install
+```
 
-- **Option 1 — Groq (default)**:
-  - `GROQ_API_KEY=your_groq_key`
-- **Option 2 — OpenAI**:
-  - `OPENAI_API_KEY=your_openai_key`
-- **Option 3 — Any OpenAI-compatible LLM API**:
-  - `LLM_API_KEY=your_api_key`
-  - `LLM_BASE_URL=https://api.your-provider.com/v1`
-  - `LLM_MODEL=your-model-name`
-- **Optional (for saving lessons & user accounts)**:
-  - `NEXT_PUBLIC_SUPABASE_URL`
-  - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+### 2. Create `.env.local` and Add Your API Key
+Create a file named `.env.local` in the root directory of the project. Add **one** of the following LLM configurations:
 
-### Local Development
-1. **Clone & Install**:
-   ```bash
-   git clone https://github.com/kundansawant/Learnflow.git
-   npm install
-   ```
-2. **Database Setup**: Execute `supabase/migrations/01_init.sql` in your Supabase SQL editor.
-3. **Launch**:
-   ```bash
-   npm run dev
-   ```
+**Option A — Groq (Recommended, fast):**
+```env
+GROQ_API_KEY=your_groq_api_key_here
+```
 
----
+**Option B — OpenAI:**
+```env
+OPENAI_API_KEY=your_openai_api_key_here
+```
 
-## 🔮 Future Roadmap
+**Option C — Any OpenAI-Compatible Provider (OpenRouter, Together, Ollama, etc.):**
+```env
+LLM_API_KEY=your_api_key_here
+LLM_BASE_URL=https://api.your-provider.com/v1
+LLM_MODEL=your-model-name
+```
 
-- [ ] **Interactive Quizzes**: AI-generated testing after every lesson.
-- [ ] **Multi-Voice Casting**: Let users choose their AI host's personality and accent.
-- [ ] **Mobile-First App**: Native iOS/Android experience using React Native.
-- [ ] **Deep Research Mode**: Integration with deeper search APIs for highly technical subjects.
+**Optional — Supabase (only needed if you want user login & saved lessons in PostgreSQL):**
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
 
----
+### 3. Supabase Database Setup (Optional)
+If you want to persist lessons and user progress in Supabase:
+1. Open your project in the **Supabase Dashboard** → **SQL Editor**.
+2. Copy the entire contents of [`supabase/migrations/01_init.sql`](supabase/migrations/01_init.sql) and run it.
+   - It creates `public.users`, `public.lessons`, and `public.progress` with Row-Level Security (RLS) policies, cascade deletes, and an auth trigger (`on_auth_user_created`).
+   - The script is idempotent (`if not exists` / `drop ... if exists`), so it is safe to re-run.
 
-<p align="center">
-  Built for the future of decentralized, AI-driven education.
-</p>
+### 4. Run Locally
+```bash
+npm run dev
+```
+Open **http://localhost:3000** (or **http://localhost:3000/dashboard**) in your browser.
