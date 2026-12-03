@@ -38,10 +38,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {/* Main Content */}
             <main className="flex-1 flex flex-col overflow-hidden relative">
                 {/* Top Navbar for Mobile */}
-                <header className="md:hidden h-16 border-b border-white/10 flex items-center px-4 justify-between bg-zinc-950">
-                    <div className="flex items-center gap-2">
-                        <BrainCircuit className="w-6 h-6 text-purple-500" />
-                        <span className="font-bold">LearnFlow</span>
+                <header className="md:hidden h-16 border-b border-white/10 flex items-center px-4 justify-between bg-[#17171b]/80 backdrop-blur-xl">
+                    <Link href="/" className="flex items-center gap-2">
+                        <BrainCircuit className="w-6 h-6 text-[#b9abff]" />
+                        <span className="font-semibold">LearnFlow</span>
+                    </Link>
+                    <div className="flex items-center gap-4 text-xs font-medium text-white/70">
+                        <Link href="/dashboard" className="hover:text-white">Discover</Link>
+                        <Link href="/library" className="hover:text-white">Library</Link>
+                        <Link href="/settings" className="hover:text-white">Settings</Link>
                     </div>
                 </header>
 

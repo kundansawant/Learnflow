@@ -34,7 +34,16 @@ export default function DashboardPage() {
     useEffect(() => {
         async function loadData() {
             const { data: { user } } = await supabase.auth.getUser();
-            if (!user) return;
+            if (!user) {
+                const raw = sessionStorage.getItem("local_lesson");
+                if (raw) {
+                    try {
+                        setLessons([JSON.parse(raw)]);
+                    } catch { /* ignore */ }
+                }
+                setIsLoadingLessons(false);
+                return;
+            }
 
             const { data, error } = await supabase
                 .from('lessons')
