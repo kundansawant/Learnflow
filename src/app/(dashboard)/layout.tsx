@@ -24,15 +24,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
                     <SidebarLink href="/settings" icon={<Settings className="w-5 h-5" />} label="Settings" />
                 </nav>
 
-                <div className="p-4 border-t border-white/10">
-                    {user && (
+                {user && (
+                    <div className="p-4 border-t border-white/10">
                         <div className="px-3 mb-4 flex flex-col">
                             <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Signed in</span>
                             <span className="text-sm truncate text-gray-300">{user.email}</span>
                         </div>
-                    )}
-                    <SignOutButton />
-                </div>
+                        <SignOutButton />
+                    </div>
+                )}
             </aside>
 
             {/* Main Content */}

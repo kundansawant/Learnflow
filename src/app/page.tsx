@@ -23,10 +23,6 @@ export default function Home() {
 
   const handleGenerate = async () => {
     if (!topic.trim()) return;
-    if (!user) {
-      router.push("/login");
-      return;
-    }
 
     setIsGenerating(true);
     try {
@@ -44,10 +40,13 @@ export default function Home() {
         return;
       }
 
-      // Ideally redirect to the lesson page, e.g. /lesson/[id]
-      // But for now, we'll just redirect to dashboard
-      router.push("/dashboard");
-      router.refresh();
+      sessionStorage.setItem("local_lesson", JSON.stringify({
+        id: "local",
+        topic,
+        level: "beginner",
+        script_json: data,
+      }));
+      router.push("/lesson/local");
 
     } catch (error) {
       console.error(error);
@@ -67,26 +66,12 @@ export default function Home() {
             <span className="font-bold text-xl tracking-tight">LearnFlow</span>
           </div>
           <div className="flex items-center gap-6">
-            {user ? (
-              <Link
-                href="/dashboard"
-                className="px-4 py-2 rounded-full bg-white text-black text-sm font-semibold hover:bg-gray-200 transition-colors"
-              >
-                Go to Dashboard
-              </Link>
-            ) : (
-              <>
-                <Link href="/login" className="text-sm font-medium text-gray-300 hover:text-white transition-colors">
-                  Sign In
-                </Link>
-                <Link
-                  href="/signup"
-                  className="px-4 py-2 rounded-full bg-white text-black text-sm font-semibold hover:bg-gray-200 transition-colors"
-                >
-                  Get Started
-                </Link>
-              </>
-            )}
+            <Link
+              href="/dashboard"
+              className="px-4 py-2 rounded-full bg-white text-black text-sm font-semibold hover:bg-gray-200 transition-colors"
+            >
+              Go to Dashboard
+            </Link>
           </div>
         </div>
       </nav>
