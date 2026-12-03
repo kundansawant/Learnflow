@@ -32,7 +32,7 @@ Return ONLY valid JSON matching this exact structure:
       "durationInSeconds": 6,
       "visualContext": "Short bold technical callout for the concept",
       "chapterTitle": "Corner title block takeaway (or empty string)",
-      "svgIllustration": "Raw XML <svg viewBox='0 0 600 400' ...> technical blueprint drawing: pale cyan/white linework (#E0F2FE, #93C5FD) with stroke-width='2' and fill='none' (or subtle translucent fills), dimension lines with arrowheads, a dashed yellow (#FACC15) reference/highlight line showing the key working moment, and crisp monospace <text> callouts. No markdown fences."
+      "svgIllustration": "Raw XML <svg viewBox='0 0 800 450' xmlns='http://www.w3.org/2000/svg'>...</svg> depicting THIS EXACT step of '${topic}'. Use clean, well-spaced geometric boxes/cylinders/arrows (max 10 shapes, no overlapping text), pale cyan/white strokes (#E0F2FE, #93C5FD, stroke-width='2.5', fill='rgba(14,116,144,0.18)'), a dashed yellow (#FACC15) highlight/flow line showing the active mechanism, and clear <text font-family='monospace' font-size='18' fill='#E0F2FE'> labels for the real parts of '${topic}'. No markdown fences."
     }
   ],
   "pdfGuide": "Comprehensive study guide in Markdown.",
