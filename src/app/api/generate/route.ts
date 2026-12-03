@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { GoogleGenerativeAI, Schema, SchemaType } from '@google/generative-ai';
 import { createClient } from '@/utils/supabase/server';
 import * as googleTTS from 'google-tts-api';
 // Using a robust byte-length estimation for Google TTS MP3s to avoid ffprobe requirement on Vercel
@@ -9,9 +8,7 @@ export async function POST(req: Request) {
         const supabase = await createClient();
         const { data: { user } } = await supabase.auth.getUser();
 
-        if (!user && process.env.NODE_ENV !== 'development') {
-            // return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
+        // Guest mode enabled: allow generation without login; save to DB only when signed in
 
         const body = await req.json();
         const { topic, level = 'beginner' } = body;
@@ -20,90 +17,86 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Topic is required' }, { status: 400 });
         }
 
-        if (!process.env.GEMINI_API_KEY) {
-            return NextResponse.json({ error: 'Gemini API key is not configured' }, { status: 500 });
+        if (!process.env.GROQ_API_KEY) {
+            return NextResponse.json({ error: 'Groq API key is not configured' }, { status: 500 });
         }
 
-        const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-        const model = genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
+        const prompt = `You are a lively technical narrator—like a master engineer explaining a mechanism on a blueprint. Create a deep, high-quality, structured lesson about "${topic}" aiming for a ${level} audience.
 
-        const schema: Schema = {
-            type: SchemaType.OBJECT,
-            properties: {
-                title: { type: SchemaType.STRING, description: "The title of the lesson" },
-                scenes: {
-                    type: SchemaType.ARRAY,
-                    description: "Array of scenes for the Remotion video. Generate a deeply comprehensive lesson. DO NOT STOP at 1-2 minutes. The video should be as long and detailed as a high-quality Khan Academy lesson.",
-                    items: {
-                        type: SchemaType.OBJECT,
-                        properties: {
-                            text: { type: SchemaType.STRING, description: "The narrator script for this scene. CRITICAL NOTE: Keep this under 200 characters max per scene." },
-                            durationInSeconds: { type: SchemaType.NUMBER, description: "Estimated duration of the scene in seconds." },
-                            visualContext: { type: SchemaType.STRING, description: "A very clear, bold text representing the core concept discussed on screen." },
-                            chapterTitle: { type: SchemaType.STRING, description: "If this scene starts a new chapter, the title of the chapter. Put empty string if none." },
-                            svgIllustration: { type: SchemaType.STRING, description: "Optional but HIGHLY ENCOURAGED. Raw SVG code representing a diagram, icon, chart, or illustration relevant to the scene. Use rich, stunning, colorful SVG code. Ensure it is highly aesthetic with proper viewBox, scalable elements, gradients, and visually pleasing modern colors. Do NOT wrap in markdown blocks, just raw XML." }
-                        },
-                        required: ["text", "durationInSeconds", "visualContext", "chapterTitle"]
-                    }
-                },
-                pdfGuide: {
-                    type: SchemaType.STRING,
-                    description: "A comprehensive study guide formatted in Markdown."
-                }
+Return ONLY valid JSON matching this exact structure:
+{
+  "title": "Lesson title",
+  "scenes": [
+    {
+      "text": "Narrator script under 200 characters max per scene. Conversational, vivid, pointing out how the mechanism works and why a wrong version fails.",
+      "durationInSeconds": 6,
+      "visualContext": "Short bold technical callout for the concept",
+      "chapterTitle": "Corner title block takeaway (or empty string)",
+      "svgIllustration": "Raw XML <svg viewBox='0 0 600 400' ...> technical blueprint drawing: pale cyan/white linework (#E0F2FE, #93C5FD) with stroke-width='2' and fill='none' (or subtle translucent fills), dimension lines with arrowheads, a dashed yellow (#FACC15) reference/highlight line showing the key working moment, and crisp monospace <text> callouts. No markdown fences."
+    }
+  ],
+  "pdfGuide": "Comprehensive study guide in Markdown.",
+  "quiz": [
+    {
+      "question": "Question text",
+      "options": ["A", "B", "C", "D"],
+      "correctIndex": 0,
+      "explanation": "Why this is correct"
+    }
+  ]
+}
+
+Generate 12-15 scenes and 3-5 quiz questions.`;
+
+        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+                'Content-Type': 'application/json',
             },
-            required: ["title", "scenes", "pdfGuide"]
-        };
-
-        const prompt = `You are a lively, incredibly engaging solo podcast host—similar to the energy of a NotebookLM Audio Overview host. Create a deep, high-quality, structured lesson about "${topic}" aiming for a ${level} audience.
-
-The lesson contains two parts: 
-1. A cinematic animated explainer script broken down into specific scenes. Keep the dialogue deeply conversational, energetic, and accessible, using vivid analogies. The host should actively reference and "point out" the visual diagrams they are showing the audience. Generate enough scenes to cover the topic in DEEP detail (at least 12-15 scenes).
-2. A detailed PDF study guide formatted in Markdown covering the topic comprehensively.
-
-For the video scenes, whenever complex visually abstract concepts, flowcharts, or objects are discussed, generate highly aesthetic, colorful, premium quality raw standard XML SVG code inside 'svgIllustration'. Make the SVGs beautiful and strictly valid. 
-
-Ensure the output adheres strictly to the defined JSON schema.`;
-
-        const result = await model.generateContent({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-                responseMimeType: "application/json",
-                responseSchema: schema,
-            },
+            body: JSON.stringify({
+                model: 'openai/gpt-oss-120b',
+                messages: [{ role: 'user', content: prompt }],
+                response_format: { type: 'json_object' },
+                temperature: 0.6,
+            }),
         });
 
-        const responseText = result.response.text();
+        if (!groqRes.ok) {
+            const errText = await groqRes.text();
+            throw new Error(`Groq API error (${groqRes.status}): ${errText}`);
+        }
+
+        const groqJson = await groqRes.json();
+        const responseText = groqJson.choices?.[0]?.message?.content;
+        if (!responseText) {
+            throw new Error('Empty response from Groq');
+        }
         const generatedData = JSON.parse(responseText);
 
-        // Attach audio URLs to the scenes using Google Translate TTS
+        // Attach audio URLs to the scenes in parallel using Google Translate TTS
         // and calculate true audio duration to fix Remotion sync drift
         if (generatedData.scenes && Array.isArray(generatedData.scenes)) {
-            for (const scene of generatedData.scenes) {
-                if (scene.text) {
-                    try {
-                        const textToRead = scene.text.length > 200 ? scene.text.substring(0, 199) : scene.text;
-                        const base64 = await googleTTS.getAudioBase64(textToRead, {
-                            lang: 'en-US',
-                            slow: false,
-                            host: 'https://translate.google.com',
-                        });
-                        scene.audioUrl = `data:audio/mp3;base64,${base64}`;
-                        
-                        // Use byte length to estimate duration. 
-                        // Google TTS typically outputs 24kbps (3000 bytes/sec) or 32kbps (4000 bytes/sec) CBR MP3.
-                        // We use a safe average of 3000 bytes per sec.
-                        const audioBuffer = Buffer.from(base64, 'base64');
-                        const duration = audioBuffer.length / 3000;
-                        // Add 0.5s padding so the scene doesn't cut off abruptly
-                        scene.durationInSeconds = duration + 0.5;
-                    } catch (e) {
-                        console.error("TTS generation error:", e);
-                        // Fallback estimation: roughly 140 words per minute ~ 2.3 words/sec
-                        const wordCount = scene.text.split(" ").length;
-                        scene.durationInSeconds = Math.max(2, (wordCount / 2.3) + 1);
-                    }
+            await Promise.all(generatedData.scenes.map(async (scene: { text?: string; audioUrl?: string; durationInSeconds?: number }) => {
+                if (!scene.text) return;
+                try {
+                    const textToRead = scene.text.length > 200 ? scene.text.substring(0, 199) : scene.text;
+                    const base64 = await googleTTS.getAudioBase64(textToRead, {
+                        lang: 'en-US',
+                        slow: false,
+                        host: 'https://translate.google.com',
+                    });
+                    scene.audioUrl = `data:audio/mp3;base64,${base64}`;
+
+                    // Google TTS typically outputs 24kbps (3000 bytes/sec) CBR MP3.
+                    const audioBuffer = Buffer.from(base64, 'base64');
+                    scene.durationInSeconds = (audioBuffer.length / 3000) + 0.5;
+                } catch (e) {
+                    console.error("TTS generation error:", e);
+                    const wordCount = scene.text.split(" ").length;
+                    scene.durationInSeconds = Math.max(2, (wordCount / 2.3) + 1);
                 }
-            }
+            }));
         }
 
         if (user) {

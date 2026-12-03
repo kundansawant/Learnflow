@@ -1,12 +1,31 @@
 "use client";
 
 import { Player, PlayerRef } from "@remotion/player";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
 import { LessonComposition } from "./LessonComposition";
 import { LessonVideoProps } from "./types";
 
 export const LessonPlayer: React.FC<LessonVideoProps> = ({ title, scenes, lessonId }) => {
     const playerRef = useRef<PlayerRef>(null);
+    const [isSpeaking, setIsSpeaking] = useState(false);
+
+    const toggleSpeech = () => {
+        if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+        if (isSpeaking) {
+            window.speechSynthesis.cancel();
+            setIsSpeaking(false);
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const fullScript = scenes.map((s) => s.text).filter(Boolean).join(". ");
+        const utterance = new SpeechSynthesisUtterance(fullScript);
+        utterance.rate = 1.0;
+        utterance.onend = () => setIsSpeaking(false);
+        utterance.onerror = () => setIsSpeaking(false);
+        setIsSpeaking(true);
+        window.speechSynthesis.speak(utterance);
+    };
 
     // If there are no scenes to render, just show a fallback to avoid crash
     if (!scenes || scenes.length === 0) {
@@ -74,6 +93,16 @@ export const LessonPlayer: React.FC<LessonVideoProps> = ({ title, scenes, lesson
                         }
                     }}
                 />
+            </div>
+
+            <div className="flex items-center justify-end">
+                <button
+                    type="button"
+                    onClick={toggleSpeech}
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sm font-medium text-gray-200 transition-colors"
+                >
+                    {isSpeaking ? <><VolumeX className="w-4 h-4 text-red-400" /> Stop Voiceover</> : <><Volume2 className="w-4 h-4 text-yellow-400" /> Play Voiceover</>}
+                </button>
             </div>
 
             {chapters.length > 0 && (

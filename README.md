@@ -22,11 +22,11 @@ LearnFlow transforms the learning process into a cinematic, engaging journey:
 
 LearnFlow is built on a high-performance, "Elite" stack designed for rapid AI generation and smooth, serverless execution:
 
-### 1. Intelligence Layer (Google Gemini 1.5 Flash)
-The brain of the platform. Gemini is orchestrated to:
-- Generate structured learning paths from simple prompts.
+### 1. Intelligence Layer (Groq — `openai/gpt-oss-120b`)
+The brain of the platform. Groq is orchestrated to:
+- Generate structured learning paths, interactive quizzes, and study guides from simple prompts.
 - Author conversational scripts and "visual context" definitions for the video player.
-- Programmatically design **Standard XML SVG** code for diagrams on the fly.
+- Programmatically design **Blueprint-style XML SVG** technical drawings on the fly.
 
 ### 2. Video Rendering Engine (Remotion)
 We use **Remotion** to render React-based animations directly in the browser:
@@ -61,9 +61,9 @@ learnflow/
 
 ### Prerequisites
 Ensure you have the following environment variables in `.env.local`:
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `GEMINI_API_KEY`
+- `NEXT_PUBLIC_SUPABASE_URL` *(optional in guest mode)*
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` *(optional in guest mode)*
+- `GROQ_API_KEY`
 
 ### Local Development
 1. **Clone & Install**:

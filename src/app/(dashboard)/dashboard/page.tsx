@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Search, PlayCircle, Clock, BarChart, Loader2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 // Extend this interface based on your schema
@@ -22,7 +23,10 @@ interface Lesson {
 
 export default function DashboardPage() {
     const supabase = createClient();
+    const router = useRouter();
     const [topic, setTopic] = useState("");
+    const [level, setLevel] = useState<"beginner" | "intermediate" | "advanced">("beginner");
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [isGenerating, setIsGenerating] = useState(false);
     const [lessons, setLessons] = useState<Lesson[]>([]);
     const [isLoadingLessons, setIsLoadingLessons] = useState(true);
@@ -48,32 +52,35 @@ export default function DashboardPage() {
 
     const handleGenerate = async () => {
         if (!topic.trim()) return;
+        setErrorMsg(null);
         setIsGenerating(true);
         try {
             const response = await fetch("/api/generate", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ topic, level: "beginner" }),
+                body: JSON.stringify({ topic, level }),
             });
 
             const data = await response.json();
             if (!response.ok) {
-                alert(data.error || "Failed to generate lesson");
+                setErrorMsg(data.error || "Failed to generate lesson");
                 setIsGenerating(false);
                 return;
             }
 
-            // Immediately redirect to the new lesson
-            // We need to fetch the newly created lesson from DB to get its ID,
-            // or modify the API to return the DB lesson ID. 
-            // For now, simply reload the dashboard to show it.
+            sessionStorage.setItem("local_lesson", JSON.stringify({
+                id: "local",
+                topic,
+                level,
+                script_json: data,
+            }));
             setTopic("");
             setIsGenerating(false);
-            window.location.reload();
+            router.push("/lesson/local");
 
         } catch (error) {
             console.error(error);
-            alert("An error occurred");
+            setErrorMsg("Network error while generating lesson. Please try again.");
             setIsGenerating(false);
         }
     };
@@ -97,11 +104,52 @@ export default function DashboardPage() {
                     <button
                         onClick={handleGenerate}
                         disabled={isGenerating || !topic.trim()}
-                        className="bg-white text-black px-6 py-2.5 rounded-xl font-semibold hover:bg-gray-200 transition-colors disabled:opacity-50 flex items-center gap-2"
+                        className="bg-white text-black px-6 py-2.5 rounded-xl font-semibold hover:bg-gray-200 transition-colors disabled:opacity-50 flex items-center gap-2 shrink-0"
                     >
                         {isGenerating ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating</> : "Generate"}
                     </button>
                 </div>
+
+                {/* Level selector & quick-pick topics */}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                        {(["beginner", "intermediate", "advanced"] as const).map((lvl) => (
+                            <button
+                                key={lvl}
+                                type="button"
+                                disabled={isGenerating}
+                                onClick={() => setLevel(lvl)}
+                                className={`px-3 py-1 rounded-lg text-xs font-medium capitalize transition-colors ${
+                                    level === lvl
+                                        ? "bg-purple-600 text-white"
+                                        : "bg-zinc-900 text-gray-400 hover:text-white border border-zinc-800"
+                                }`}
+                            >
+                                {lvl}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {["How a 4-Stroke Engine Works", "How HTTPS Works", "How Neural Networks Learn"].map((sample) => (
+                            <button
+                                key={sample}
+                                type="button"
+                                disabled={isGenerating}
+                                onClick={() => setTopic(sample)}
+                                className="px-3 py-1 rounded-full text-xs bg-zinc-900/80 hover:bg-zinc-800 text-gray-300 border border-zinc-800 transition-colors"
+                            >
+                                {sample}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {isGenerating && (
+                    <p className="mt-3 text-sm text-purple-400">Generating blueprint diagrams, voiceover, and quiz (~15s)...</p>
+                )}
+                {errorMsg && (
+                    <p className="mt-3 text-sm text-red-400 bg-red-950/40 border border-red-500/30 rounded-lg px-3 py-2">{errorMsg}</p>
+                )}
             </div>
 
             {/* Content Rows */}

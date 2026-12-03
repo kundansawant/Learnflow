@@ -9,6 +9,13 @@ import ReactMarkdown from "react-markdown";
 import { LessonPlayer } from "@/components/video/LessonPlayer";
 import { Scene } from "@/components/video/types";
 
+interface QuizQuestion {
+    question: string;
+    options: string[];
+    correctIndex: number;
+    explanation: string;
+}
+
 interface LessonData {
     id: string;
     topic: string;
@@ -16,6 +23,7 @@ interface LessonData {
     script_json?: {
         title?: string;
         pdfGuide?: string;
+        quiz?: QuizQuestion[];
         scenes?: Array<{
             text: string;
             durationInSeconds: number;
@@ -31,9 +39,17 @@ export default function LessonPage() {
     const supabase = createClient();
     const [lesson, setLesson] = useState<LessonData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [answers, setAnswers] = useState<Record<number, number>>({});
 
     useEffect(() => {
         async function fetchLesson() {
+            if (params.id === "local") {
+                const raw = sessionStorage.getItem("local_lesson");
+                setLesson(raw ? JSON.parse(raw) : null);
+                setIsLoading(false);
+                return;
+            }
+
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) {
                 router.push("/login");
@@ -78,6 +94,7 @@ export default function LessonPage() {
     // Extract generated content from the JSON that was saved by Gemini
     const pdfGuideContent = lesson.script_json?.pdfGuide || "# Study Guide\nContent generation issue.";
     const scenes = lesson.script_json?.scenes || [];
+    const quiz = lesson.script_json?.quiz || [];
     const lessonTitle = lesson.script_json?.title || lesson.topic;
 
     const handleDownloadPDF = async () => {
@@ -132,13 +149,44 @@ export default function LessonPage() {
                     </div>
                 </div>
 
-                {/* Right Side: PDF Study Guide */}
+                {/* Right Side: PDF Study Guide & Quiz */}
                 <div className="w-full lg:w-1/2 xl:w-5/12 overflow-y-auto bg-zinc-950 print-content" id="pdf-content">
                     <div className="p-8 max-w-3xl mx-auto prose prose-invert prose-purple prose-img:rounded-xl">
                         <ReactMarkdown>
                             {pdfGuideContent}
                         </ReactMarkdown>
                     </div>
+                    {quiz.length > 0 && (
+                        <div className="p-8 pt-0 max-w-3xl mx-auto space-y-6 hide-on-print">
+                            <h2 className="text-xl font-bold text-white border-t border-white/10 pt-6">Knowledge Check</h2>
+                            {quiz.map((q, qi) => {
+                                const picked = answers[qi];
+                                const answered = picked !== undefined;
+                                return (
+                                    <div key={qi} className="p-4 rounded-xl bg-zinc-900/70 border border-white/10 space-y-3">
+                                        <p className="font-medium text-white">{qi + 1}. {q.question}</p>
+                                        <div className="space-y-2">
+                                            {q.options.map((opt, oi) => {
+                                                const isCorrect = oi === q.correctIndex;
+                                                const isPicked = picked === oi;
+                                                let cls = "w-full text-left px-3 py-2 rounded-lg text-sm border transition-colors ";
+                                                if (!answered) cls += "border-white/10 hover:bg-white/5 text-gray-300";
+                                                else if (isCorrect) cls += "border-emerald-500/60 bg-emerald-500/15 text-emerald-200";
+                                                else if (isPicked) cls += "border-red-500/60 bg-red-500/15 text-red-200";
+                                                else cls += "border-white/5 text-gray-500";
+                                                return (
+                                                    <button key={oi} disabled={answered} onClick={() => setAnswers(a => ({ ...a, [qi]: oi }))} className={cls}>
+                                                        {opt}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                        {answered && <p className="text-xs text-gray-400">{q.explanation}</p>}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
