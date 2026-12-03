@@ -60,10 +60,19 @@ learnflow/
 ## ⚡ Setup & Installation
 
 ### Prerequisites
-Ensure you have the following environment variables in `.env.local`:
-- `NEXT_PUBLIC_SUPABASE_URL` *(optional in guest mode)*
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` *(optional in guest mode)*
-- `GROQ_API_KEY`
+Ensure you have an LLM API key in `.env.local` (works with **Groq**, **OpenAI**, or any **OpenAI-compatible** provider like OpenRouter, Together, or Ollama):
+
+- **Option 1 — Groq (default)**:
+  - `GROQ_API_KEY=your_groq_key`
+- **Option 2 — OpenAI**:
+  - `OPENAI_API_KEY=your_openai_key`
+- **Option 3 — Any OpenAI-compatible LLM API**:
+  - `LLM_API_KEY=your_api_key`
+  - `LLM_BASE_URL=https://api.your-provider.com/v1`
+  - `LLM_MODEL=your-model-name`
+- **Optional (for saving lessons & user accounts)**:
+  - `NEXT_PUBLIC_SUPABASE_URL`
+  - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
 ### Local Development
 1. **Clone & Install**:

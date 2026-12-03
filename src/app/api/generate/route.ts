@@ -17,8 +17,12 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Topic is required' }, { status: 400 });
         }
 
-        if (!process.env.GROQ_API_KEY) {
-            return NextResponse.json({ error: 'Groq API key is not configured' }, { status: 500 });
+        const apiKey = process.env.LLM_API_KEY || process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
+        const baseUrl = process.env.LLM_BASE_URL || (process.env.OPENAI_API_KEY && !process.env.GROQ_API_KEY ? 'https://api.openai.com/v1' : 'https://api.groq.com/openai/v1');
+        const modelName = process.env.LLM_MODEL || (process.env.OPENAI_API_KEY && !process.env.GROQ_API_KEY ? 'gpt-4o-mini' : 'openai/gpt-oss-120b');
+
+        if (!apiKey) {
+            return NextResponse.json({ error: 'LLM API key is not configured (set GROQ_API_KEY, OPENAI_API_KEY, or LLM_API_KEY)' }, { status: 500 });
         }
 
         const prompt = `You are a lively technical narrator—like a master engineer explaining a mechanism on a blueprint. Create a deep, high-quality, structured lesson about "${topic}" aiming for a ${level} audience.
@@ -48,14 +52,14 @@ Return ONLY valid JSON matching this exact structure:
 
 Generate 12-15 scenes and 3-5 quiz questions.`;
 
-        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        const groqRes = await fetch(`${baseUrl}/chat/completions`, {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+                'Authorization': `Bearer ${apiKey}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                model: 'openai/gpt-oss-120b',
+                model: modelName,
                 messages: [{ role: 'user', content: prompt }],
                 response_format: { type: 'json_object' },
                 temperature: 0.6,
@@ -64,13 +68,13 @@ Generate 12-15 scenes and 3-5 quiz questions.`;
 
         if (!groqRes.ok) {
             const errText = await groqRes.text();
-            throw new Error(`Groq API error (${groqRes.status}): ${errText}`);
+            throw new Error(`LLM API error (${groqRes.status}): ${errText}`);
         }
 
         const groqJson = await groqRes.json();
         const responseText = groqJson.choices?.[0]?.message?.content;
         if (!responseText) {
-            throw new Error('Empty response from Groq');
+            throw new Error('Empty response from LLM');
         }
         const generatedData = JSON.parse(responseText);
 
